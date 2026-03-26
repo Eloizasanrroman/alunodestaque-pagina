@@ -7,7 +7,6 @@ def get_connection():
         database=os.environ['DB_NAME'],
         user=os.environ['DB_USER'],
         password=os.environ['DB_PASSWORD'],
-        sslmode=os.environ['SSLMODE'],
-        pgchannelbinding=os.environ['PGCHANNELBINDING']
+        sslmode=os.environ['SSLMODE']
     )
     return conn
