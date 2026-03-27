@@ -1,16 +1,7 @@
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 import csv
 from collections import defaultdict
-import psycopg2
-
-
-def conectar():
-    return psycopg2.connect(
-        host="localhost",
-        database="alunosdestaques",
-        user="postgres",
-        password="1234"
-    )
+from database import get_connection
 
 
 app = Flask(__name__)
@@ -28,7 +19,7 @@ def entrar():
         email = request.form['email']
         senha = request.form['senha']
 
-        conn = conectar()
+        conn = get_connection()
         cur = conn.cursor()
         cur.execute("SELECT id_professor, nome FROM professor WHERE email = %s AND senha = %s", (email, senha))
         professor = cur.fetchone()
@@ -52,7 +43,7 @@ def cadastrar():
         email = request.form['email']
         senha = request.form['senha']
 
-        conn = conectar()
+        conn = get_connection()
         cur = conn.cursor()
         try:
             cur.execute("INSERT INTO professor (nome, email, senha) VALUES (%s, %s, %s)", (nome, email, senha))
@@ -99,7 +90,7 @@ def cadastrar_turmas():
             except Exception as e:
                 print(f"Erro ao ler linha: {e}")
 
-        conn = conectar()
+        conn = get_connection()
         cur = conn.cursor()
 
         try:
@@ -174,7 +165,7 @@ def cursos_cadastrados():
     id_prof = session['professor_id']
     nome_prof = session.get('professor_nome', 'Professor')
 
-    conn = conectar()
+    conn = get_connection()
     cur = conn.cursor()
 
     cur.execute("SELECT id_turma, nome_turma FROM turma WHERE id_professor = %s", (id_prof,))
@@ -195,7 +186,7 @@ def cursos_cadastrados():
 
 @app.route('/classificacao/<int:id_turma>')
 def ver_classificacao(id_turma):
-    conn = conectar()
+    conn = get_connection()
     cur = conn.cursor()
 
     cur.execute("""

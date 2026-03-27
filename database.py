@@ -1,12 +1,24 @@
 import psycopg2
 import os
 
+
 def get_connection():
-    conn = psycopg2.connect(
-        host=os.environ['DB_HOST'],
-        database=os.environ['DB_NAME'],
-        user=os.environ['DB_USER'],
-        password=os.environ['DB_PASSWORD'],
-        sslmode=os.environ['SSLMODE']
-    )
+    if os.environ.get("DB_HOST") == "localhost":
+        conn = psycopg2.connect(
+            host=os.environ.get("DB_HOST"),
+            database=os.environ.get("DB_NAME"),
+            user=os.environ.get("DB_USER"),
+            password=os.environ.get("DB_PASSWORD"),
+            sslmode="disable",
+            channel_binding="disable"
+        )
+    else:
+        conn = psycopg2.connect(
+            host=os.environ.get("DB_HOST"),
+            database=os.environ.get("DB_NAME"),
+            user=os.environ.get("DB_USER"),
+            password=os.environ.get("DB_PASSWORD"),
+            sslmode=os.environ.get("DB_SSLMODE"),
+            channel_binding=os.environ.get("DB_CHANNEL_BINDING")
+        )
     return conn
